@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#120a27" />
+    <meta
+      name="description"
+      content="ダークパープルの世界でハイスコアを狙うブラウザブロック崩し"
+    />
+    <title>Violet Break</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="site-header">
+        <div>
+          <p class="eyebrow">ARCADE / BLOCK BREAKER</p>
+          <h1>Violet Break</h1>
+        </div>
+        <p class="site-header__tagline">角度を操り、連鎖を伸ばせ。</p>
+      </header>
+
+      <main class="game-layout">
+        <section id="hud" class="hud" aria-label="ゲーム情報" hidden>
+          <div class="hud__primary">
+            <div class="metric metric--score">
+              <span class="metric__label">SCORE</span>
+              <strong id="score-value" class="metric__value">0</strong>
+            </div>
+            <div class="metric">
+              <span class="metric__label">HIGH</span>
+              <strong id="high-score-value" class="metric__value">0</strong>
+            </div>
+          </div>
+
+          <div class="hud__secondary">
+            <div class="metric">
+              <span class="metric__label">LIFE</span>
+              <strong id="lives-value" class="metric__value">●●●</strong>
+            </div>
+            <div class="metric">
+              <span class="metric__label">STAGE</span>
+              <strong id="stage-value" class="metric__value">1</strong>
+            </div>
+            <div class="metric">
+              <span class="metric__label">LEVEL</span>
+              <strong id="difficulty-value" class="metric__value metric__value--text">ふつう</strong>
+            </div>
+            <div id="timer-metric" class="metric">
+              <span class="metric__label">TIME</span>
+              <strong id="time-value" class="metric__value">2:00</strong>
+            </div>
+            <div id="combo-metric" class="metric metric--combo">
+              <span class="metric__label">COMBO</span>
+              <strong id="combo-value" class="metric__value">×1</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="game-frame" aria-label="Violet Break ゲーム画面">
+          <canvas
+            id="game-canvas"
+            width="1200"
+            height="675"
+            tabindex="0"
+            aria-label="ブロック崩しのゲーム盤面。左右キーまたはA・Dキーでバーを操作できます。"
+          >
+            お使いのブラウザはCanvasに対応していません。
+          </canvas>
+          <canvas
+            id="dynamic-canvas"
+            class="game-canvas game-canvas--dynamic"
+            width="1200"
+            height="675"
+            aria-hidden="true"
+          ></canvas>
+
+          <section id="menu-screen" class="overlay overlay--menu" aria-labelledby="menu-title">
+            <div class="panel panel--menu">
+              <p class="panel__kicker">CHOOSE YOUR RUN</p>
+              <h2 id="menu-title">ゲーム設定</h2>
+
+              <fieldset class="option-group">
+                <legend>モード</legend>
+                <div class="option-grid option-grid--modes">
+                  <label class="option-card">
+                    <input type="radio" name="mode" value="scoreAttack" checked />
+                    <span class="option-card__name">スコアアタック</span>
+                    <span class="option-card__meta">2分で限界へ</span>
+                  </label>
+                  <label class="option-card">
+                    <input type="radio" name="mode" value="endless" />
+                    <span class="option-card__name">エンドレス</span>
+                    <span class="option-card__meta">3ライフで挑戦</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="option-group">
+                <legend>難易度</legend>
+                <div class="option-grid option-grid--difficulties">
+                  <label class="option-card">
+                    <input type="radio" name="difficulty" value="easy" />
+                    <span class="option-card__name">かんたん</span>
+                    <span class="option-card__meta">広いバー</span>
+                  </label>
+                  <label class="option-card">
+                    <input type="radio" name="difficulty" value="normal" checked />
+                    <span class="option-card__name">ふつう</span>
+                    <span class="option-card__meta">標準設定</span>
+                  </label>
+                  <label class="option-card">
+                    <input type="radio" name="difficulty" value="hard" />
+                    <span class="option-card__name">むずかしい</span>
+                    <span class="option-card__meta">速くて狭い</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <button id="start-button" class="button button--primary" type="button">
+                ゲームスタート
+              </button>
+              <p id="menu-high-score" class="panel__record">この設定のハイスコア: 0</p>
+            </div>
+          </section>
+
+          <div id="countdown-screen" class="countdown" aria-live="polite" hidden>
+            <span id="countdown-label" class="countdown__label">READY</span>
+            <strong id="countdown-value" class="countdown__value">3</strong>
+          </div>
+
+          <section
+            id="game-over-screen"
+            class="overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="game-over-title"
+            hidden
+          >
+            <div class="panel panel--result">
+              <p id="result-kicker" class="panel__kicker">RUN COMPLETE</p>
+              <h2 id="game-over-title">ゲームオーバー</h2>
+              <p id="result-reason" class="result-reason">残機を使い切りました</p>
+              <div class="result-score">
+                <span>FINAL SCORE</span>
+                <strong id="result-score-value">0</strong>
+              </div>
+              <dl class="result-details">
+                <div>
+                  <dt>ハイスコア</dt>
+                  <dd id="result-high-score">0</dd>
+                </div>
+                <div>
+                  <dt>到達ステージ</dt>
+                  <dd id="result-stage">1</dd>
+                </div>
+              </dl>
+              <div class="result-actions">
+                <button id="retry-button" class="button button--primary" type="button">
+                  同じ設定でリトライ
+                </button>
+                <button id="menu-button" class="button button--secondary" type="button">
+                  モード選択へ戻る
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div id="miss-flash" class="miss-flash" aria-hidden="true"></div>
+        </section>
+
+        <p class="controls-help">
+          <span><kbd>←</kbd><kbd>→</kbd> または <kbd>A</kbd><kbd>D</kbd></span>
+          <span>マウス・タッチ操作にも対応</span>
+        </p>
+        <p class="orientation-note">横向きにすると、より快適にプレイできます。</p>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
